@@ -29,8 +29,8 @@ export default function Auth() {
 
   return (
     <form className="auth" onSubmit={submit}>
-      <h1>Dost Connect</h1>
-      <p>Chat with your dost.</p>
+      <h1>WORLD CONNECT</h1>
+      <p>Connect with friends. Chat, share and stay close.</p>
       {signup && <>
         <input name="full_name" placeholder="Your name" maxLength="50" required />
         <input name="username" placeholder="Username (letters, numbers, _)" pattern="[A-Za-z0-9_]{3,20}" autoCapitalize="none" required />
