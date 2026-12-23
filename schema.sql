@@ -94,3 +94,48 @@ create policy a_add on storage.objects for insert to authenticated
 create policy a_edit on storage.objects for update to authenticated
   using (bucket_id='avatars' and (storage.foldername(name))[1] = auth.uid()::text);
 commit;
+
+-- Media messages and 24-hour photo stories
+alter table public.messages
+  add column if not exists attachment_path text,
+  add column if not exists attachment_type text;
+grant insert (sender_id, receiver_id, body, attachment_path, attachment_type)
+on public.messages to authenticated;
+
+create table if not exists public.stories (
+  id bigint generated always as identity primary key,
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  image_path text not null,
+  created_at timestamptz not null default now(),
+  expires_at timestamptz not null default (now() + interval '24 hours')
+);
+create index if not exists stories_expiry_idx on public.stories (expires_at desc);
+alter table public.stories enable row level security;
+revoke all on public.stories from anon, authenticated;
+grant select, insert, delete on public.stories to authenticated;
+grant usage, select on sequence public.stories_id_seq to authenticated;
+create policy stories_read_friends on public.stories for select to authenticated
+using (expires_at > now() and (user_id = auth.uid() or public.are_friends(user_id, auth.uid())));
+create policy stories_add_own on public.stories for insert to authenticated
+with check (user_id = auth.uid() and expires_at > now());
+create policy stories_delete_own on public.stories for delete to authenticated
+using (user_id = auth.uid());
+
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('chat-media','chat-media',false,5242880,'{image/jpeg,image/png,image/webp}')
+on conflict (id) do update set public=false, file_size_limit=5242880,
+  allowed_mime_types='{image/jpeg,image/png,image/webp}';
+create policy chat_media_upload_own on storage.objects for insert to authenticated
+with check (bucket_id='chat-media' and (storage.foldername(name))[1]=auth.uid()::text);
+create policy chat_media_read_shared on storage.objects for select to authenticated
+using (
+  bucket_id='chat-media' and (
+    (storage.foldername(name))[1]=auth.uid()::text
+    or exists (select 1 from public.messages m where m.attachment_path=storage.objects.name and auth.uid() in (m.sender_id,m.receiver_id))
+    or exists (select 1 from public.stories s where s.image_path=storage.objects.name and s.expires_at>now()
+      and (s.user_id=auth.uid() or public.are_friends(s.user_id,auth.uid())))
+  )
+);
+create policy chat_media_delete_own on storage.objects for delete to authenticated
+using (bucket_id='chat-media' and (storage.foldername(name))[1]=auth.uid()::text);
+
