@@ -1,1 +1,5 @@
-{"appId":"com.dostconnect.app","appName":"Dost Connect","webDir":"dist"}
+{
+  "appId": "com.dostconnect.app",
+  "appName": "WORLD CONNECT",
+  "webDir": "dist"
+}
