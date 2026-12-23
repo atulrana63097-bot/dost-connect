@@ -37,23 +37,23 @@ for density, size in sizes.items():
 v26 = res / "mipmap-anydpi-v26"
 v26.mkdir(parents=True, exist_ok=True)
 (v26 / "ic_launcher.xml").write_text(
-    '<?xml version="1.0" encoding="utf-8"?>\\n'
-    '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\\n'
-    '    <background android:drawable="@color/ic_launcher_background"/>\\n'
-    '    <foreground android:drawable="@mipmap/ic_launcher_foreground"/>\\n'
-    '</adaptive-icon>\\n'
+    '<?xml version="1.0" encoding="utf-8"?>\n'
+    '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n'
+    '    <background android:drawable="@color/ic_launcher_background"/>\n'
+    '    <foreground android:drawable="@mipmap/ic_launcher_foreground"/>\n'
+    '</adaptive-icon>\n'
 )
 (v26 / "ic_launcher_round.xml").write_text(
-    '<?xml version="1.0" encoding="utf-8"?>\\n'
-    '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\\n'
-    '    <background android:drawable="@color/ic_launcher_background"/>\\n'
-    '    <foreground android:drawable="@mipmap/ic_launcher_foreground"/>\\n'
-    '</adaptive-icon>\\n'
+    '<?xml version="1.0" encoding="utf-8"?>\n'
+    '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n'
+    '    <background android:drawable="@color/ic_launcher_background"/>\n'
+    '    <foreground android:drawable="@mipmap/ic_launcher_foreground"/>\n'
+    '</adaptive-icon>\n'
 )
 values = res / "values"
 values.mkdir(parents=True, exist_ok=True)
 (values / "ic_launcher_background.xml").write_text(
-    '<?xml version="1.0" encoding="utf-8"?>\\n'
-    '<resources><color name="ic_launcher_background">#100820</color></resources>\\n'
+    '<?xml version="1.0" encoding="utf-8"?>\n'
+    '<resources><color name="ic_launcher_background">#100820</color></resources>\n'
 )
 print("WORLD CONNECT launcher icons generated.")
