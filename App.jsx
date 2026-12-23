@@ -4,6 +4,7 @@ import { supabase as db } from './supabase'
 import Auth from './Auth.jsx'
 import Chat from './Chat.jsx'
 import Profile, { Avatar } from './Profile.jsx'
+import Stories from './Stories.jsx'
 
 export default function App() {
   const [session, setSession] = useState()
@@ -105,13 +106,16 @@ function Home({ me }) {
       <header><h1>WORLD CONNECT</h1></header>
       {error && <p className="error">{error}</p>}
       <section>
-        {view === 'chats' && <ul>
+        {view === 'chats' && <>
+          <Stories me={me} friends={friends.map(other)} />
+          <ul>
           {friends.map(l => { const u = other(l); return (
             <Row key={l.id} u={u} onClick={() => setFriend(u)}>
               {unread[u.id] > 0 && <span className="badge">{unread[u.id]}</span>}
             </Row>) })}
           {!friends.length && <p className="empty">No friends yet. Open Add friends and search a username.</p>}
-        </ul>}
+        </ul>
+        </>}
         {view === 'add' && <>
           <form className="bar" onSubmit={search}>
             <input value={q} onChange={e => setQ(e.target.value)} placeholder="Search username" autoCapitalize="none" />
