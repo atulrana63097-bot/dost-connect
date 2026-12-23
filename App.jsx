@@ -102,7 +102,7 @@ function Home({ me }) {
 
   return (
     <main>
-      <header><h1>Dost Connect</h1></header>
+      <header><h1>WORLD CONNECT</h1></header>
       {error && <p className="error">{error}</p>}
       <section>
         {view === 'chats' && <ul>
