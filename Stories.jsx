@@ -18,7 +18,13 @@ export default function Stories({ me, friends }) {
     setItems(rows.filter(s => s.url))
   }
 
-  useEffect(() => { load() }, [me, friends.map(f => f.id).join(',')])
+  useEffect(() => {
+    load()
+    const channel = db.channel('stories-' + me)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'stories' }, load)
+      .subscribe()
+    return () => { db.removeChannel(channel) }
+  }, [me, friends.map(f => f.id).join(',')])
 
   async function addStory(e) {
     const file = e.target.files?.[0]
