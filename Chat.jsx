@@ -70,7 +70,7 @@ export default function Chat({ me, friend, online, close }) {
     if (file.size > 5 * 1024 * 1024) return setError('Photo must be under 5 MB.')
     setError('Uploading photo…')
     const ext = file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : 'jpg'
-    const path = `${me}/chat/${friend.id}/${crypto.randomUUID()}.${ext}`
+    const path = `${me}/chat/${friend.id}/${(crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random().toString(36).slice(2))}.${ext}`
     const { error: uploadError } = await db.storage.from('chat-media').upload(path, file, { contentType: file.type, upsert: false })
     if (uploadError) return setError(uploadError.message)
     const { data, error: insertError } = await db.from('messages').insert({ sender_id: me, receiver_id: friend.id, body: '📷 Photo', attachment_path: path, attachment_type: file.type }).select().single()
