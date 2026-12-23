@@ -1,0 +1,140 @@
+import { useEffect, useState, useCallback } from 'react'
+import { App as Native } from '@capacitor/app'
+import { supabase as db } from './supabase'
+import Auth from './Auth.jsx'
+import Chat from './Chat.jsx'
+import Profile, { Avatar } from './Profile.jsx'
+
+export default function App() {
+  const [session, setSession] = useState()
+  useEffect(() => {
+    db.auth.getSession().then(({ data }) => setSession(data.session))
+    const { data } = db.auth.onAuthStateChange((_, s) => setSession(s))
+    return () => data.subscription.unsubscribe()
+  }, [])
+  if (session === undefined) return <p className="empty">Loading…</p>
+  return session ? <Home key={session.user.id} me={session.user.id} /> : <Auth />
+}
+
+function Home({ me }) {
+  const [profile, setProfile] = useState(null)
+  const [links, setLinks] = useState([])
+  const [unread, setUnread] = useState({})
+  const [online, setOnline] = useState(new Set())
+  const [view, setView] = useState('chats')
+  const [friend, setFriend] = useState(null)
+  const [q, setQ] = useState('')
+  const [found, setFound] = useState([])
+  const [error, setError] = useState('')
+
+  const load = useCallback(async () => {
+    const [p, f, m] = await Promise.all([
+      db.from('profiles').select('*').eq('id', me).single(),
+      db.from('friendships').select('*, requester:profiles!requester_id(*), addressee:profiles!addressee_id(*)'),
+      db.from('messages').select('sender_id').eq('receiver_id', me).is('read_at', null)
+    ])
+    const e = p.error || f.error || m.error
+    setError(e ? e.message : '')
+    if (e) return
+    setProfile(p.data); setLinks(f.data)
+    setUnread(m.data.reduce((a, x) => ({ ...a, [x.sender_id]: (a[x.sender_id] || 0) + 1 }), {}))
+  }, [me])
+
+  useEffect(() => {
+    load()
+    const changes = db.channel('home-' + Date.now())
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'messages' }, load)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'friendships' }, load)
+      .subscribe(s => s === 'SUBSCRIBED' && load())
+    const presence = db.channel('online', { config: { private: true, presence: { key: me } } })
+    presence.on('presence', { event: 'sync' }, () => setOnline(new Set(Object.keys(presence.presenceState()))))
+    db.realtime.setAuth().then(() => presence.subscribe(s => {
+      if (s === 'SUBSCRIBED' && !document.hidden) presence.track({})
+    }))
+    const visible = () => {
+      if (document.hidden) presence.untrack()
+      else { presence.track({}); load() }
+    }
+    document.addEventListener('visibilitychange', visible)
+    return () => {
+      document.removeEventListener('visibilitychange', visible)
+      db.removeChannel(changes); db.removeChannel(presence)
+    }
+  }, [me, load])
+
+  useEffect(() => {
+    const h = Native.addListener('backButton', () => {
+      if (friend) setFriend(null)
+      else if (view !== 'chats') setView('chats')
+      else Native.exitApp()
+    })
+    return () => { h.then(x => x.remove()) }
+  }, [friend, view])
+
+  async function search(e) {
+    e.preventDefault()
+    const term = q.toLowerCase().replace(/[^a-z0-9_]/g, '')
+    if (!term) return setFound([])
+    const { data, error } = await db.from('profiles').select('*').ilike('username', term + '%').neq('id', me).limit(20)
+    if (error) setError(error.message); else setFound(data)
+    if (data && !data.length) setError('No user found with that username.'); else if (data) setError('')
+  }
+  async function act(request) {
+    const { error } = await request
+    await load()
+    if (error) setError(error.message)
+  }
+
+  if (!profile) return <div className="empty">{error || 'Loading…'}<button onClick={() => db.auth.signOut()}>Log out</button></div>
+  const other = l => l.requester_id === me ? l.addressee : l.requester
+  const friends = links.filter(l => l.status === 'accepted')
+  const incoming = links.filter(l => l.status === 'pending' && l.addressee_id === me)
+
+  if (friend) return <Chat me={me} friend={friend} online={online.has(friend.id)} close={() => { setFriend(null); load() }} />
+
+  const Row = ({ u, children, onClick }) => (
+    <li onClick={onClick}>
+      <Avatar u={u} online={online.has(u.id)} />
+      <div className="who"><b>{u.full_name || u.username}</b><small>@{u.username}{online.has(u.id) && ', online'}</small></div>
+      {children}
+    </li>
+  )
+
+  return (
+    <main>
+      <header><h1>Dost Connect</h1></header>
+      {error && <p className="error">{error}</p>}
+      <section>
+        {view === 'chats' && <ul>
+          {friends.map(l => { const u = other(l); return (
+            <Row key={l.id} u={u} onClick={() => setFriend(u)}>
+              {unread[u.id] > 0 && <span className="badge">{unread[u.id]}</span>}
+            </Row>) })}
+          {!friends.length && <p className="empty">No friends yet. Open Add friends and search a username.</p>}
+        </ul>}
+        {view === 'add' && <>
+          <form className="bar" onSubmit={search}>
+            <input value={q} onChange={e => setQ(e.target.value)} placeholder="Search username" autoCapitalize="none" />
+            <button>Search</button>
+          </form>
+          <ul>
+            {incoming.map(l => <Row key={l.id} u={l.requester}>
+              <button onClick={() => act(db.from('friendships').update({ status: 'accepted' }).eq('id', l.id))}>Accept</button>
+              <button className="ghost" onClick={() => act(db.from('friendships').delete().eq('id', l.id))}>Decline</button>
+            </Row>)}
+            {found.map(u => { const l = links.find(x => other(x).id === u.id); return (
+              <Row key={u.id} u={u}>
+                {!l ? <button onClick={() => act(db.from('friendships').insert({ requester_id: me, addressee_id: u.id }))}>Add</button>
+                  : <small>{l.status === 'accepted' ? 'Friends' : l.requester_id === me ? 'Requested' : 'Accept above'}</small>}
+              </Row>) })}
+          </ul>
+        </>}
+        {view === 'profile' && <Profile profile={profile} reload={load} />}
+      </section>
+      <nav>
+        {[['chats', 'Chats', Object.values(unread).reduce((a, b) => a + b, 0)], ['add', 'Add friends', incoming.length], ['profile', 'Profile', 0]].map(([id, label, n]) =>
+          <button key={id} className={view === id ? 'on' : ''} onClick={() => setView(id)}>{label}{n > 0 && <span className="badge">{n}</span>}</button>)}
+      </nav>
+    </main>
+  )
+}
