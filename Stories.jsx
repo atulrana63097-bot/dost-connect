@@ -34,7 +34,7 @@ export default function Stories({ me, friends }) {
     if (file.size > 5 * 1024 * 1024) return setError('Story photo must be under 5 MB.')
     setError('Uploading story…')
     const ext = file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : 'jpg'
-    const path = `${me}/stories/${crypto.randomUUID()}.${ext}`
+    const path = `${me}/stories/${(crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random().toString(36).slice(2))}.${ext}`
     const { error: upError } = await db.storage.from('chat-media').upload(path, file, { contentType: file.type, upsert: false })
     if (upError) return setError(upError.message)
     const { error: rowError } = await db.from('stories').insert({ user_id: me, image_path: path })
