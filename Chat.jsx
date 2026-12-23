@@ -4,6 +4,14 @@ import { Avatar } from './Profile.jsx'
 
 const merge = (list, rows) => [...new Map([...list, ...rows].map(m => [m.id, m])).values()].sort((a, b) => a.id - b.id)
 
+async function withPhotoUrls(rows) {
+  return Promise.all(rows.map(async m => {
+    if (!m.attachment_path) return m
+    const { data } = await db.storage.from('chat-media').createSignedUrl(m.attachment_path, 3600)
+    return { ...m, photoUrl: data?.signedUrl || '' }
+  }))
+}
+
 export default function Chat({ me, friend, online, close }) {
   const [msgs, setMsgs] = useState([])
   const [text, setText] = useState('')
@@ -17,7 +25,8 @@ export default function Chat({ me, friend, online, close }) {
     if (before) query = query.lt('id', before)
     const { data, error } = await query
     if (error) return setError(error.message)
-    setMsgs(l => merge(l, data))
+    const prepared = await withPhotoUrls(data)
+    setMsgs(l => merge(l, prepared))
     if (before || data.length < 50) setMore(data.length === 50)
     else if (!msgs.length) setMore(true)
   }
@@ -31,7 +40,7 @@ export default function Chat({ me, friend, online, close }) {
         const mine = m.sender_id === me && m.receiver_id === friend.id
         const theirs = m.sender_id === friend.id && m.receiver_id === me
         if (!mine && !theirs) return
-        setMsgs(l => merge(l, [m]))
+        withPhotoUrls([m]).then(rows => setMsgs(l => merge(l, rows)))
         if (theirs && !m.read_at) markRead()
       })
       .subscribe(s => s === 'SUBSCRIBED' && sync())
@@ -53,6 +62,24 @@ export default function Chat({ me, friend, online, close }) {
     else setMsgs(l => merge(l, [data]))
   }
 
+  async function sendPhoto(e) {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) return setError('Choose a JPG, PNG or WebP photo.')
+    if (file.size > 5 * 1024 * 1024) return setError('Photo must be under 5 MB.')
+    setError('Uploading photo…')
+    const ext = file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : 'jpg'
+    const path = `${me}/chat/${friend.id}/${crypto.randomUUID()}.${ext}`
+    const { error: uploadError } = await db.storage.from('chat-media').upload(path, file, { contentType: file.type, upsert: false })
+    if (uploadError) return setError(uploadError.message)
+    const { data, error: insertError } = await db.from('messages').insert({ sender_id: me, receiver_id: friend.id, body: '📷 Photo', attachment_path: path, attachment_type: file.type }).select().single()
+    if (insertError) return setError(insertError.message)
+    const [prepared] = await withPhotoUrls([data])
+    setMsgs(l => merge(l, [prepared]))
+    setError('')
+  }
+
   return (
     <main>
       <header>
@@ -63,13 +90,14 @@ export default function Chat({ me, friend, online, close }) {
       <section className="thread">
         {more && <button className="ghost" onClick={() => fetchPage(msgs[0]?.id)}>Load older messages</button>}
         {msgs.map(m => <div key={m.id} className={m.sender_id === me ? 'msg mine' : 'msg'}>
-          {m.body}
+          {m.photoUrl ? <img className="chat-photo" src={m.photoUrl} alt="Shared photo" /> : m.body}
           <time>{new Date(m.created_at).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}{m.sender_id === me && (m.read_at ? ', read' : ', sent')}</time>
         </div>)}
         <div ref={end} />
       </section>
       {error && <p className="error">{error}</p>}
       <form className="bar" onSubmit={send}>
+        <label className="photo-pick" title="Send photo">＋<input type="file" accept="image/jpeg,image/png,image/webp" onChange={sendPhoto} hidden /></label>
         <input value={text} onChange={e => setText(e.target.value)} placeholder="Message" maxLength="2000" />
         <button>Send</button>
       </form>
