@@ -11,6 +11,15 @@ export default function Profile({ profile, reload }) {
   const [name, setName] = useState(profile.full_name)
   const [msg, setMsg] = useState('')
 
+  async function copyUsername() {
+    try {
+      await navigator.clipboard.writeText('@' + profile.username)
+      setMsg('Username copied!')
+    } catch {
+      setMsg('Copy not available on this browser. Username: @' + profile.username)
+    }
+  }
+
   async function save(changes) {
     const { error } = await db.from('profiles').update(changes).eq('id', profile.id)
     setMsg(error ? error.message : 'Saved')
@@ -30,6 +39,7 @@ export default function Profile({ profile, reload }) {
   return <div className="profile">
     <Avatar u={profile} />
     <b>@{profile.username}</b>
+    <button className="ghost" onClick={copyUsername}>Copy username</button>
     <label>Change photo<input type="file" accept="image/jpeg,image/png,image/webp" onChange={upload} hidden /></label>
     <input value={name} onChange={e => setName(e.target.value)} maxLength="50" aria-label="Your name" />
     <button onClick={() => save({ full_name: name.trim() })}>Save name</button>
