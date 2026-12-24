@@ -5,6 +5,7 @@ import Auth from './Auth.jsx'
 import Chat from './Chat.jsx'
 import Profile, { Avatar } from './Profile.jsx'
 import Stories from './Stories.jsx'
+import Posts from './Posts.jsx'
 
 export default function App() {
   const [session, setSession] = useState()
@@ -103,20 +104,25 @@ function Home({ me }) {
 
   return (
     <main>
-      <header><h1>WORLD CONNECT</h1></header>
+      <header className="home-header">
+        <h1>WORLD CONNECT</h1>
+        <button className={view === 'add' ? 'header-action selected' : 'header-action'} onClick={() => setView('add')} aria-label="Add friends" title="Add friends">
+          <span aria-hidden="true">♧</span><small>Add</small>{incoming.length > 0 && <i>{incoming.length}</i>}
+        </button>
+      </header>
       {error && <p className="error">{error}</p>}
       <section>
         {view === 'chats' && <>
-          <Stories me={me} friends={friends.map(other)} />
           <ul>
           {friends.map(l => { const u = other(l); return (
             <Row key={l.id} u={u} onClick={() => setFriend(u)}>
               {unread[u.id] > 0 && <span className="badge">{unread[u.id]}</span>}
             </Row>) })}
-          {!friends.length && <p className="empty">No friends yet. Open Add friends and search a username.</p>}
-        </ul>
+          {!friends.length && <p className="empty">No friends yet. Tap the add-friend icon above to find people.</p>}
+          </ul>
         </>}
         {view === 'add' && <>
+          <div className="section-heading"><h2>Find people</h2><p>Search by username and connect with friends.</p></div>
           <form className="bar" onSubmit={search}>
             <input value={q} onChange={e => setQ(e.target.value)} placeholder="Search username" autoCapitalize="none" />
             <button>Search</button>
@@ -133,11 +139,16 @@ function Home({ me }) {
               </Row>) })}
           </ul>
         </>}
+        {view === 'stories' && <Stories me={me} friends={friends.map(other)} />}
+        {view === 'share' && <Posts me={me} />}
         {view === 'profile' && <Profile profile={profile} reload={load} />}
       </section>
-      <nav>
-        {[['chats', 'Chats', Object.values(unread).reduce((a, b) => a + b, 0)], ['add', 'Add friends', incoming.length], ['profile', 'Profile', 0]].map(([id, label, n]) =>
-          <button key={id} className={view === id ? 'on' : ''} onClick={() => setView(id)}>{label}{n > 0 && <span className="badge">{n}</span>}</button>)}
+      <nav className="bottom-nav">
+        {[['profile', '♙', 'Profile'], ['chats', '▢', 'Chats'], ['stories', '◉', 'Stories'], ['share', '↗', 'Share']].map(([id, icon, label]) =>
+          <button key={id} className={view === id ? 'on' : ''} onClick={() => setView(id)}>
+            <span className="nav-icon" aria-hidden="true">{icon}</span><span>{label}</span>
+            {id === 'chats' && Object.values(unread).reduce((a, b) => a + b, 0) > 0 && <i className="nav-badge" />}
+          </button>)}
       </nav>
     </main>
   )
