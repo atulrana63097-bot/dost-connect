@@ -7,6 +7,8 @@ import Profile, { Avatar } from './Profile.jsx'
 import Stories from './Stories.jsx'
 import Posts from './Posts.jsx'
 
+const APP_VERSION = '1.0.0'
+
 export default function App() {
   const [session, setSession] = useState()
   useEffect(() => {
@@ -106,21 +108,24 @@ function Home({ me }) {
     <main>
       <header className="home-header">
         <h1>WORLD CONNECT</h1>
-        <button className={view === 'add' ? 'header-action selected' : 'header-action'} onClick={() => setView('add')} aria-label="Add friends" title="Add friends">
-          <span aria-hidden="true">♧</span><small>Add</small>{incoming.length > 0 && <i>{incoming.length}</i>}
-        </button>
+        <div className="header-actions">
+          <button className={view === 'add' ? 'header-action selected' : 'header-action'} onClick={() => setView('add')} aria-label="Add friends" title="Add friends">
+            <span aria-hidden="true">＋</span><small>Add</small>{incoming.length > 0 && <i>{incoming.length}</i>}
+          </button>
+          <button className={view === 'settings' ? 'header-action selected settings-action' : 'header-action settings-action'} onClick={() => setView('settings')} aria-label="Settings" title="Settings">
+            <span aria-hidden="true">⚙</span><small>Settings</small>
+          </button>
+        </div>
       </header>
       {error && <p className="error">{error}</p>}
       <section>
-        {view === 'chats' && <>
-          <ul>
+        {view === 'chats' && <ul>
           {friends.map(l => { const u = other(l); return (
             <Row key={l.id} u={u} onClick={() => setFriend(u)}>
               {unread[u.id] > 0 && <span className="badge">{unread[u.id]}</span>}
             </Row>) })}
           {!friends.length && <p className="empty">No friends yet. Tap the add-friend icon above to find people.</p>}
-          </ul>
-        </>}
+        </ul>}
         {view === 'add' && <>
           <div className="section-heading"><h2>Find people</h2><p>Search by username and connect with friends.</p></div>
           <form className="bar" onSubmit={search}>
@@ -142,6 +147,12 @@ function Home({ me }) {
         {view === 'stories' && <Stories me={me} friends={friends.map(other)} />}
         {view === 'share' && <Posts me={me} />}
         {view === 'profile' && <Profile profile={profile} reload={load} />}
+        {view === 'settings' && <div className="settings-page">
+          <div className="section-heading"><h2>Settings</h2><p>App information and account</p></div>
+          <div className="settings-card"><span className="settings-symbol">⚙</span><div><b>WORLD CONNECT</b><small>App version</small></div><strong>v{APP_VERSION}</strong></div>
+          <div className="settings-card"><span className="settings-symbol">♙</span><div><b>Signed in as</b><small>@{profile.username}</small></div></div>
+          <button className="logout-button" onClick={() => db.auth.signOut()}>Log out</button>
+        </div>}
       </section>
       <nav className="bottom-nav">
         {[['profile', '♙', 'Profile'], ['chats', '▢', 'Chats'], ['stories', '◉', 'Stories'], ['share', '↗', 'Share']].map(([id, icon, label]) =>
