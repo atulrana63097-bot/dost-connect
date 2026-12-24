@@ -158,8 +158,30 @@ function Home({ me }) {
         {view === 'settings' && <div className="settings-page">
           <div className="section-heading"><h2>Settings</h2><p>App information and account</p></div>
           <div className="settings-card"><span className="settings-symbol">⚙</span><div><b>WORLD CONNECT</b><small>App version</small></div><strong>v{APP_VERSION}</strong></div>
+          <button className="settings-card settings-link" onClick={() => setView('about')}><span className="settings-symbol">✦</span><div><b>About App</b><small>Developer, app details and credits</small></div><strong>›</strong></button>
           <div className="settings-card"><span className="settings-symbol">♙</span><div><b>Signed in as</b><small>@{profile.username}</small></div></div>
           <button className="logout-button" onClick={() => db.auth.signOut()}>Log out</button>
+        </div>}
+        {view === 'about' && <div className="about-page">
+          <button className="about-back" onClick={() => setView('settings')}>←　Settings</button>
+          <div className="about-brand">
+            <div className="about-logo">♛<b>WC</b></div>
+            <h2>WORLD <span>CONNECT</span></h2>
+            <span className="about-version">Version {APP_VERSION}</span>
+            <p>Connect · Share · Explore</p>
+          </div>
+          <div className="about-founder">
+            <span className="about-crown">♛</span>
+            <small>CREATED &amp; DEVELOPED BY</small>
+            <h3>ATUL RANA</h3>
+            <b>Founder &amp; Developer</b>
+            <p>An independent creation ✦</p>
+          </div>
+          <div className="about-detail"><span>⌘</span><div><b>Developer</b><small>Atul Rana</small></div></div>
+          <div className="about-detail"><span>©</span><div><b>Copyright</b><small>© 2026 Atul Rana</small></div></div>
+          <div className="about-detail"><span>ⓘ</span><div><b>About WORLD CONNECT</b><small>A social space to connect with friends, chat and share moments.</small></div></div>
+          <div className="about-detail"><span>✦</span><div><b>App Features</b><small>Chats, Friends, Stories and Posts</small></div></div>
+          <p className="about-footer">Made with ♥ by Atul Rana</p>
         </div>}
       </section>
       <nav className="bottom-nav">
