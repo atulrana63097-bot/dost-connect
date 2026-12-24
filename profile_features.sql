@@ -38,3 +38,12 @@ create policy saved_posts_add_own on public.saved_posts for insert to authentica
 with check (user_id = (select auth.uid()));
 create policy saved_posts_delete_own on public.saved_posts for delete to authenticated
 using (user_id = (select auth.uid()));
+
+-- Respect private-account setting when another signed-in user reads a profile.
+drop policy if exists p_read on public.profiles;
+create policy p_read on public.profiles for select to authenticated
+using (
+  id = (select auth.uid())
+  or is_private = false
+  or public.are_friends(id, (select auth.uid()))
+);
