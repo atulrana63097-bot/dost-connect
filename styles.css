@@ -183,3 +183,19 @@ section>ul>li .who small{font-size:14px;color:#b9a8cd}
   section>ul>li{margin-left:4px;margin-right:4px;padding:14px}
   section>ul>li .avatar{width:60px;height:60px}
 }
+
+
+/* High-contrast visual refresh */
+html,body,#root{background:#090611!important}
+body{background:radial-gradient(ellipse at 50% 0%,#593078 0%,#21132f 32%,#0b0812 76%)!important}
+main{background:radial-gradient(ellipse at 10% 18%,rgba(154,77,226,.28),transparent 38%),radial-gradient(ellipse at 95% 60%,rgba(111,54,186,.22),transparent 34%),linear-gradient(180deg,#1b1028,#0b0812 78%)!important}
+main>.home-header{min-height:116px!important;background:linear-gradient(110deg,#301747 0%,#1b102b 55%,#35184a 100%)!important;border-bottom:1px solid #a76bff!important;box-shadow:0 12px 35px #9b5cff30!important}
+main>.home-header h1{font-size:clamp(23px,6vw,30px)!important;text-shadow:0 0 22px #b77aff55}
+main>.home-header .header-action{min-width:74px!important;min-height:74px!important;border-radius:23px!important;background:linear-gradient(145deg,#a65bf0,#51247c)!important;border:1px solid #d5a8ff!important;box-shadow:0 0 26px #a45be966,inset 0 1px #fff5!important}
+main>section>ul{padding:24px 14px!important}
+main>section>ul>li{min-height:120px!important;margin:12px 9px 17px!important;padding:19px!important;border:1px solid #a56bff66!important;border-radius:27px!important;background:linear-gradient(115deg,#39204f 0%,#21142f 52%,#301744 100%)!important;box-shadow:0 14px 30px #0007,0 0 22px #a45be922,inset 0 1px #ffffff12!important}
+main>section>ul>li .avatar{width:76px!important;height:76px!important;border-radius:25px!important;background:linear-gradient(145deg,#d18cff,#7530bd)!important;box-shadow:0 0 25px #a45be977!important}
+main>section>ul>li .who b{font-size:20px!important;color:#fff!important}
+main>section>ul>li .who small{font-size:14px!important;color:#d3bde8!important}
+main>.bottom-nav{background:linear-gradient(180deg,#21132f,#120b1b)!important;border-top:1px solid #9b5cff88!important;box-shadow:0 -12px 30px #0008!important}
+main>.bottom-nav button.on{background:linear-gradient(145deg,#7540a1,#3a2055)!important;border:1px solid #bd8aef!important}
