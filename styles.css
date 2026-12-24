@@ -199,3 +199,28 @@ main>section>ul>li .who b{font-size:20px!important;color:#fff!important}
 main>section>ul>li .who small{font-size:14px!important;color:#d3bde8!important}
 main>.bottom-nav{background:linear-gradient(180deg,#21132f,#120b1b)!important;border-top:1px solid #9b5cff88!important;box-shadow:0 -12px 30px #0008!important}
 main>.bottom-nav button.on{background:linear-gradient(145deg,#7540a1,#3a2055)!important;border:1px solid #bd8aef!important}
+
+
+/* Telegram-inspired chat screen and settings panel */
+.header-actions{display:flex;align-items:center;gap:9px}
+.header-actions .header-action{min-width:66px;min-height:66px}
+.header-actions .settings-action{min-width:82px;min-height:74px;background:linear-gradient(145deg,#a65bf0,#51247c);border-color:#d5a8ff;box-shadow:0 0 26px #a45be944,inset 0 1px #fff5}
+.settings-action>span{font-size:31px;line-height:1.1}
+.settings-action small{font-size:11px}
+.settings-page{padding:4px 15px 28px}
+.settings-card{display:flex;align-items:center;gap:14px;margin:12px 0;padding:18px;border:1px solid #8051aa88;border-radius:20px;background:linear-gradient(115deg,#302044,#191225);box-shadow:0 9px 24px #0005}
+.settings-symbol{display:grid;place-items:center;width:48px;height:48px;flex:none;border-radius:16px;background:linear-gradient(145deg,#a56bff,#6330a8);font-size:25px}
+.settings-card>div{display:flex;flex:1;flex-direction:column;gap:5px}
+.settings-card>strong{color:#d8baff;font-size:14px}
+.logout-button{width:100%;margin-top:16px;padding:16px;background:linear-gradient(135deg,#8b3c78,#54214c)}
+main>header:not(.home-header){min-height:82px;background:linear-gradient(110deg,#2a193d,#171020);padding-top:calc(13px + env(safe-area-inset-top));padding-bottom:13px}
+main>header:not(.home-header) .avatar{width:49px;height:49px;border-radius:17px}
+main>header:not(.home-header)>button:first-child{font-size:25px;padding:10px 14px;background:#302044}
+main>.thread{gap:13px;padding:18px 14px;background:radial-gradient(ellipse at 50% 0%,#25163a,#0c0a14 68%)}
+main>.thread .msg{max-width:84%;padding:12px 15px;border-radius:18px 18px 18px 5px;background:linear-gradient(145deg,#2b203b,#1d1729);border:1px solid #49345f;font-size:14px}
+main>.thread .msg.mine{border-radius:18px 18px 5px 18px;background:linear-gradient(135deg,#9858e7,#6734b8);border-color:#b17af0}
+main>.thread time{font-size:10px;color:#d1bce7}
+main>.bar{align-items:center;padding:11px 12px calc(11px + env(safe-area-inset-bottom));background:#171020;border-top:1px solid #593a75}
+main>.bar input{border-radius:24px;background:#21182d}
+main>.bar button{border-radius:22px;padding:13px 17px}
+@media(max-width:380px){.header-actions{gap:6px}.header-actions .header-action{min-width:57px}.header-actions .settings-action{min-width:70px}.home-header{padding-left:12px;padding-right:12px}.home-header h1{font-size:20px}}
