@@ -154,7 +154,7 @@ function Home({ me }) {
         </>}
         {view === 'stories' && <Stories me={me} friends={friends.map(other)} />}
         {view === 'share' && <Posts me={me} />}
-        {view === 'profile' && <Profile profile={profile} reload={load} />}
+        {view === 'profile' && <Profile profile={profile} reload={load} friends={friends.map(other)} me={me} />}
         {view === 'settings' && <div className="settings-page">
           <div className="section-heading"><h2>Settings</h2><p>App information and account</p></div>
           <div className="settings-card"><span className="settings-symbol">⚙</span><div><b>WORLD CONNECT</b><small>App version</small></div><strong>v{APP_VERSION}</strong></div>
