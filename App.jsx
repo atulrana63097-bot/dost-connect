@@ -7,7 +7,7 @@ import Profile, { Avatar } from './Profile.jsx'
 import Stories from './Stories.jsx'
 import Posts from './Posts.jsx'
 
-const APP_VERSION = '1.0.0'
+const APP_VERSION = '1.1.0'
 
 export default function App() {
   const [session, setSession] = useState()
@@ -30,6 +30,8 @@ function Home({ me }) {
   const [q, setQ] = useState('')
   const [found, setFound] = useState([])
   const [error, setError] = useState('')
+  const [chatSearch, setChatSearch] = useState('')
+  const [chatFilter, setChatFilter] = useState('all')
 
   const load = useCallback(async () => {
     const [p, f, m] = await Promise.all([
@@ -93,6 +95,7 @@ function Home({ me }) {
   const other = l => l.requester_id === me ? l.addressee : l.requester
   const friends = links.filter(l => l.status === 'accepted')
   const incoming = links.filter(l => l.status === 'pending' && l.addressee_id === me)
+  const visibleFriends = friends.filter(l => { const u = other(l); const term = chatSearch.trim().toLowerCase(); return (!term || `${u.full_name || ''} ${u.username || ''}`.toLowerCase().includes(term)) && (chatFilter === 'all' || (unread[u.id] || 0) > 0) })
 
   if (friend) return <Chat me={me} friend={friend} online={online.has(friend.id)} close={() => { setFriend(null); load() }} />
 
@@ -107,10 +110,10 @@ function Home({ me }) {
   return (
     <main>
       <header className="home-header">
-        <h1>WORLD CONNECT</h1>
+        <div className="brand-lockup"><span className="brand-mark">W</span><div><h1>WORLD CONNECT</h1><small>Messages that bring us closer</small></div></div>
         <div className="header-actions">
           <button className={view === 'add' ? 'header-action selected' : 'header-action'} onClick={() => setView('add')} aria-label="Add friends" title="Add friends">
-            <span aria-hidden="true">＋</span><small>Add</small>{incoming.length > 0 && <i>{incoming.length}</i>}
+            <span aria-hidden="true">♙+</span><small>Add friend</small>{incoming.length > 0 && <i>{incoming.length}</i>}
           </button>
           <button className={view === 'settings' ? 'header-action selected settings-action' : 'header-action settings-action'} onClick={() => setView('settings')} aria-label="Settings" title="Settings">
             <span aria-hidden="true">⚙</span><small>Settings</small>
@@ -118,13 +121,18 @@ function Home({ me }) {
         </div>
       </header>
       {error && <p className="error">{error}</p>}
+      {view === 'chats' && <div className="chat-tools">
+        <label className="chat-search"><span>⌕</span><input value={chatSearch} onChange={e => setChatSearch(e.target.value)} placeholder="Search chats or people" aria-label="Search chats" /></label>
+        <div className="chat-filters"><button className={chatFilter === 'all' ? 'active' : ''} onClick={() => setChatFilter('all')}>All chats</button><button className={chatFilter === 'unread' ? 'active' : ''} onClick={() => setChatFilter('unread')}>Unread</button><span>{friends.length} chats</span></div>
+      </div>}
       <section>
-        {view === 'chats' && <ul>
-          {friends.map(l => { const u = other(l); return (
+        {view === 'chats' && <ul className="chat-list">
+          {visibleFriends.map(l => { const u = other(l); return (
             <Row key={l.id} u={u} onClick={() => setFriend(u)}>
-              {unread[u.id] > 0 && <span className="badge">{unread[u.id]}</span>}
+              <div className="chat-row-meta">{unread[u.id] > 0 && <span className="badge">{unread[u.id]}</span>}<small>{online.has(u.id) ? "online" : ""}</small></div>
             </Row>) })}
-          {!friends.length && <p className="empty">No friends yet. Tap the add-friend icon above to find people.</p>}
+          {!friends.length && <p className="empty">No chats yet. Tap Add friend to connect with someone.</p>}
+          {!!friends.length && !visibleFriends.length && <p className="empty">No chats match this search.</p>}
         </ul>}
         {view === 'add' && <>
           <div className="section-heading"><h2>Find people</h2><p>Search by username and connect with friends.</p></div>
