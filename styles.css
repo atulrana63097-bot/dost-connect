@@ -298,3 +298,6 @@ main>header:not(.home-header){background:#17212b!important;border-bottom:1px sol
 .profile-friend>span{font-size:14px;font-weight:700}
 .profile-friend small{display:block;margin-top:3px;font-weight:400}
 @media(max-width:380px){.profile-screen{padding-left:10px;padding-right:10px}.profile-name-block h3{font-size:19px}.profile-avatar-wrap{width:86px;height:86px}.profile-actions{padding-left:92px}.profile-cover-art{height:100px}}
+
+.post-actions{display:flex;justify-content:flex-end;margin-top:10px}
+.post-actions button{padding:8px 12px;border-radius:12px;font-size:11px}
