@@ -3,12 +3,44 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#090812" />
+    <meta name="theme-color" content="#7650a8" />
     <meta name="description" content="WORLD CONNECT — chat and stay connected with your friends." />
     <title>WORLD CONNECT</title>
+    <style>
+      #launch-splash{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;overflow:hidden;background:linear-gradient(145deg,#9a78c5 0%,#8060ad 48%,#684b94 100%);color:#fff;font-family:system-ui,-apple-system,sans-serif;transition:opacity .55s ease,visibility .55s ease}
+      #launch-splash:before,#launch-splash:after{content:"";position:absolute;width:240px;height:240px;border:1px solid #ffffff26;border-radius:50%;animation:splash-float 5s ease-in-out infinite}
+      #launch-splash:before{top:-100px;right:-70px}#launch-splash:after{bottom:-125px;left:-80px;width:300px;height:300px;animation-delay:-2.5s}
+      #launch-splash .splash-content{position:relative;z-index:1;display:flex;align-items:center;flex-direction:column;gap:14px;text-align:center;animation:splash-enter .8s cubic-bezier(.2,.8,.2,1) both}
+      #launch-splash .splash-logo{width:88px;height:88px;display:grid;place-items:center;border:1px solid #ffffff9c;border-radius:27px;background:#ffffff20;box-shadow:0 12px 35px #38245a35,inset 0 1px #ffffff70;font-size:43px;font-weight:800;letter-spacing:-3px}
+      #launch-splash h1{font-size:clamp(25px,7vw,32px);font-weight:800;letter-spacing:1.2px;margin:0;text-shadow:0 3px 18px #3d285a44}
+      #launch-splash p{margin:0;color:#f1e9fb;font-size:12px;letter-spacing:2.6px;font-weight:600}
+      #launch-splash .splash-dots{display:flex;gap:6px;margin-top:20px}
+      #launch-splash .splash-dots i{width:6px;height:6px;border-radius:50%;background:#fff;opacity:.45;animation:splash-pulse 1s ease-in-out infinite}
+      #launch-splash .splash-dots i:nth-child(2){animation-delay:.15s}#launch-splash .splash-dots i:nth-child(3){animation-delay:.3s}
+      #launch-splash.hide{opacity:0;visibility:hidden;pointer-events:none}
+      @keyframes splash-enter{from{opacity:0;transform:translateY(12px) scale(.94)}to{opacity:1;transform:translateY(0) scale(1)}}
+      @keyframes splash-float{50%{transform:translate(12px,-12px) scale(1.05)}}
+      @keyframes splash-pulse{50%{opacity:1;transform:scale(1.35)}}
+      @media(prefers-reduced-motion:reduce){#launch-splash *{animation:none!important;transition:none!important}}
+    </style>
   </head>
   <body>
+    <div id="launch-splash" aria-label="WORLD CONNECT loading">
+      <div class="splash-content">
+        <div class="splash-logo">W</div>
+        <h1>WORLD CONNECT</h1>
+        <p>CONNECT · SHARE · EXPLORE</p>
+        <div class="splash-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+      </div>
+    </div>
     <div id="root"></div>
+    <script>
+      window.setTimeout(function () {
+        var splash = document.getElementById('launch-splash');
+        if (splash) splash.classList.add('hide');
+        window.setTimeout(function () { if (splash) splash.remove(); }, 650);
+      }, 2300);
+    </script>
     <script type="module" src="./main.jsx"></script>
   </body>
 </html>
