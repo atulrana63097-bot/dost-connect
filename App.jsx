@@ -27,11 +27,21 @@ class AppErrorBoundary extends React.Component {
 
 export default function App() {
   const [session, setSession] = useState()
+  const [runtimeError, setRuntimeError] = useState('')
   useEffect(() => {
-    db.auth.getSession().then(({ data }) => setSession(data.session))
+    const onError = event => setRuntimeError(event.message || 'Unknown JavaScript error')
+    const onRejection = event => setRuntimeError(event.reason?.message || String(event.reason || 'Unknown async error'))
+    window.addEventListener('error', onError)
+    window.addEventListener('unhandledrejection', onRejection)
+    db.auth.getSession().then(({ data }) => setSession(data.session)).catch(err => setRuntimeError(err?.message || 'Session loading failed'))
     const { data } = db.auth.onAuthStateChange((_, s) => setSession(s))
-    return () => data.subscription.unsubscribe()
+    return () => {
+      window.removeEventListener('error', onError)
+      window.removeEventListener('unhandledrejection', onRejection)
+      data.subscription.unsubscribe()
+    }
   }, [])
+  if (runtimeError) return <main style={{padding:24,color:'#fff',background:'#171025'}}><h2>WORLD CONNECT error</h2><p>{runtimeError}</p><button onClick={() => window.location.reload()}>Reload app</button></main>
   if (session === undefined) return <p className="empty">Loading…</p>
   return <AppErrorBoundary>{session ? <Home key={session.user.id} me={session.user.id} /> : <Auth />}</AppErrorBoundary>
 }
