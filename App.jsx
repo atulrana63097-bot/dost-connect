@@ -8,7 +8,7 @@ import Stories from './Stories.jsx'
 import Posts from './Posts.jsx'
 import Reels from './Reels.jsx'
 
-const APP_VERSION = '1.1.0'
+const APP_VERSION = '1.2.0'
 
 class AppErrorBoundary extends React.Component {
   constructor(props) { super(props); this.state = { error: null } }
