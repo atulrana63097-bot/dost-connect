@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from 'react'
+import React, { useEffect, useState, useCallback } from 'react'
 import { App as Native } from '@capacitor/app'
 import { supabase as db } from './supabase'
 import Auth from './Auth.jsx'
@@ -9,6 +9,22 @@ import Posts from './Posts.jsx'
 
 const APP_VERSION = '1.1.0'
 
+class AppErrorBoundary extends React.Component {
+  constructor(props) { super(props); this.state = { error: null } }
+  static getDerivedStateFromError(error) { return { error } }
+  componentDidCatch(error, info) { console.error('WORLD CONNECT render error:', error, info) }
+  render() {
+    if (this.state.error) return (
+      <main className="error-screen">
+        <h2>Something went wrong</h2>
+        <p>Add friend screen error: {this.state.error.message || 'Unknown rendering error'}</p>
+        <button onClick={() => window.location.reload()}>Reload app</button>
+      </main>
+    )
+    return this.props.children
+  }
+}
+
 export default function App() {
   const [session, setSession] = useState()
   useEffect(() => {
@@ -17,7 +33,7 @@ export default function App() {
     return () => data.subscription.unsubscribe()
   }, [])
   if (session === undefined) return <p className="empty">Loading…</p>
-  return session ? <Home key={session.user.id} me={session.user.id} /> : <Auth />
+  return <AppErrorBoundary>{session ? <Home key={session.user.id} me={session.user.id} /> : <Auth />}</AppErrorBoundary>
 }
 
 function Home({ me }) {
