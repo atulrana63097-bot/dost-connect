@@ -86,9 +86,41 @@ function Home({ me }) {
     if (data && !data.length) setError('No user found with that username.'); else if (data) setError('')
   }
   async function act(request) {
-    const { error } = await request
-    await load()
-    if (error) setError(error.message)
+    setError('')
+    try {
+      const { error } = await request
+      if (error) {
+        setError('Could not complete this action: ' + error.message)
+        return
+      }
+      await load()
+    } catch (err) {
+      setError('Something went wrong. Please try again. ' + (err?.message || ''))
+    }
+  }
+
+  async function acceptRequest(id) {
+    setError('')
+    try {
+      const { data, error } = await db.from('friendships')
+        .update({ status: 'accepted' })
+        .eq('id', id)
+        .eq('addressee_id', me)
+        .eq('status', 'pending')
+        .select('id')
+        .maybeSingle()
+      if (error) {
+        setError('Accept failed: ' + error.message)
+        return
+      }
+      if (!data) {
+        setError('This request is no longer pending. Refreshing requests…')
+      }
+      await load()
+      setView('add')
+    } catch (err) {
+      setError('Could not accept friend request. ' + (err?.message || 'Please try again.'))
+    }
   }
 
   if (!profile) return <div className="empty">{error || 'Loading…'}<button onClick={() => db.auth.signOut()}>Log out</button></div>
@@ -142,7 +174,7 @@ function Home({ me }) {
           </form>
           <ul>
             {incoming.map(l => <Row key={l.id} u={l.requester}>
-              <button onClick={() => act(db.from('friendships').update({ status: 'accepted' }).eq('id', l.id))}>Accept</button>
+              <button type="button" onClick={() => acceptRequest(l.id)}>Accept</button>
               <button className="ghost" onClick={() => act(db.from('friendships').delete().eq('id', l.id))}>Decline</button>
             </Row>)}
             {found.map(u => { const l = links.find(x => other(x).id === u.id); return (
