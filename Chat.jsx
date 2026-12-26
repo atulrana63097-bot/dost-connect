@@ -89,16 +89,16 @@ export default function Chat({ me, friend, online, close }) {
         <button onClick={close} aria-label="Back">←</button>
         <Avatar u={friend} online={online} />
         <div className="who"><b>{friend.full_name || friend.username}</b><small>{online ? 'Online' : 'Offline'}</small></div>
-        <div className="chat-header-actions">
-          <button className="call-header-button" onClick={() => setShowCalls(v => !v)} aria-label="Voice and video calls" title="Voice / Video call">▣</button>
-          <div className="chat-more-wrap">
-            <button className="chat-more-button" onClick={() => setMenuOpen(v => !v)} aria-label="More options" aria-expanded={menuOpen}>⋮</button>
-            {menuOpen && <div className="chat-more-menu">
-              <button onClick={() => { setMenuOpen(false); setError('Block option is coming soon.') }}>🚫 <span>Block user</span></button>
-              <button onClick={() => { setMenuOpen(false); setError('Report option is coming soon.') }}>⚑ <span>Report user</span></button>
-              <button onClick={() => { setMenuOpen(false); setError('Clear chat option is coming soon.') }}>⌫ <span>Clear chat</span></button>
+        <div className="chat-header-actions" style={{display:'flex',alignItems:'center',gap:8,marginLeft:'auto',flexShrink:0}}>
+          <div className="chat-more-wrap" style={{position:'relative'}}>
+            <button type="button" className="chat-more-button" style={{display:'grid',placeItems:'center',width:40,height:40,minWidth:40,padding:0,fontSize:26,background:'#302044',color:'#fff',border:'1px solid #704c91',borderRadius:12}} onClick={() => setMenuOpen(v => !v)} aria-label="More options" aria-expanded={menuOpen}>⋮</button>
+            {menuOpen && <div className="chat-more-menu" style={{display:'block',position:'absolute',right:0,top:46,zIndex:9999,width:184,padding:7,background:'#171124',border:'1px solid #704c91',borderRadius:14,boxShadow:'0 12px 32px #000a'}}>
+              <button type="button" onClick={() => { setMenuOpen(false); setError('Block option is coming soon.') }}>🚫 <span>Block user</span></button>
+              <button type="button" onClick={() => { setMenuOpen(false); setError('Report option is coming soon.') }}>⚑ <span>Report user</span></button>
+              <button type="button" onClick={() => { setMenuOpen(false); setError('Clear chat option is coming soon.') }}>⌫ <span>Clear chat</span></button>
             </div>}
           </div>
+          <button type="button" className="call-header-button" style={{display:'grid',placeItems:'center',width:40,height:40,minWidth:40,padding:0,borderRadius:12}} onClick={() => setShowCalls(v => !v)} aria-label="Voice and video calls" title="Voice / Video call">☎</button>
         </div>
       </header>
       {showCalls && <CallPanel me={me} friend={friend} onClose={() => setShowCalls(false)} />}
