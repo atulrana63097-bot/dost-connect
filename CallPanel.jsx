@@ -3,7 +3,7 @@ import {supabase as db} from './supabase'
 
 export default function CallPanel({me,friend,onClose}){
  const [call,setCall]=useState(null),[incoming,setIncoming]=useState(null),[kind,setKind]=useState('voice'),[status,setStatus]=useState('Ready'),[error,setError]=useState('')
- const pc=useRef(null),local=useRef(null),remote=useRef(null),seen=useRef(new Set()),callId=useRef(null),poll=useRef(null)
+ const pc=useRef(null),local=useRef(null),remote=useRef(null),seen=useRef(new Set()),callId=useRef(null),poll=useRef(null),pendingIce=useRef([])
  const remoteVideo=useRef(null),localVideo=useRef(null)
  function stopMedia(){if(poll.current)clearInterval(poll.current);pc.current?.close();pc.current=null;local.current?.getTracks().forEach(t=>t.stop());local.current=null}
  async function setup(type){
@@ -12,20 +12,20 @@ export default function CallPanel({me,friend,onClose}){
   const peer=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]})
   pc.current=peer;stream.getTracks().forEach(t=>peer.addTrack(t,stream))
   peer.ontrack=e=>{remote.current=e.streams[0];if(remoteVideo.current)remoteVideo.current.srcObject=e.streams[0]}
-  peer.onicecandidate=async e=>{if(e.candidate&&callId.current)await db.from('call_ice_candidates').insert({call_id:callId.current,user_id:me,candidate:e.candidate.toJSON()})}
+  peer.onicecandidate=async e=>{if(!e.candidate)return;const candidate=e.candidate.toJSON();if(callId.current)await db.from('call_ice_candidates').insert({call_id:callId.current,user_id:me,candidate});else pendingIce.current.push(candidate)}
   peer.onconnectionstatechange=()=>{if(peer.connectionState==='connected')setStatus('Connected');if(['failed','disconnected'].includes(peer.connectionState))setStatus('Connection interrupted')}
   return peer
  }
  async function start(type){
   try{setError('');setKind(type);setStatus('Calling…');const peer=await setup(type);const offer=await peer.createOffer();await peer.setLocalDescription(offer)
    const {data,error}=await db.from('calls').insert({caller_id:me,callee_id:friend.id,call_type:type,offer:peer.localDescription.toJSON()}).select().single()
-   if(error)throw error;callId.current=data.id;setCall(data);setStatus('Ringing…');watch(data.id,true)
+   if(error)throw error;callId.current=data.id;for(const candidate of pendingIce.current.splice(0))await db.from('call_ice_candidates').insert({call_id:data.id,user_id:me,candidate});setCall(data);setStatus('Ringing…');watch(data.id,true)
   }catch(e){setError(e.message||'Could not start call. Check camera/microphone permission.');stopMedia()}
  }
  async function accept(c){
   try{setError('');setStatus('Connecting…');callId.current=c.id;const peer=await setup(c.call_type);await peer.setRemoteDescription(c.offer);const answer=await peer.createAnswer();await peer.setLocalDescription(answer)
    const {error}=await db.from('calls').update({answer:peer.localDescription.toJSON(),status:'accepted'}).eq('id',c.id)
-   if(error)throw error;setCall(c);setIncoming(null);watch(c.id,false)
+   if(error)throw error;for(const candidate of pendingIce.current.splice(0))await db.from('call_ice_candidates').insert({call_id:c.id,user_id:me,candidate});setCall(c);setIncoming(null);watch(c.id,false)
   }catch(e){setError(e.message||'Could not accept call.');stopMedia()}
  }
  async function watch(id,caller){
