@@ -108,9 +108,9 @@ function Home({ me }) {
     e.preventDefault()
     const term = q.toLowerCase().replace(/[^a-z0-9_]/g, '')
     if (!term) return setFound([])
-    const { data, error } = await db.from('profiles').select('*').ilike('username', term + '%').neq('id', me).limit(20)
-    if (error) setError(error.message); else setFound(data)
-    if (data && !data.length) setError('No user found with that username.'); else if (data) setError('')
+    const { data, error } = await db.rpc('find_user_by_username', { search_username: term })
+    if (error) setError(error.message); else setFound(data || [])
+    if (!error && (!data || !data.length)) setError('No user found with that username.'); else if (!error) setError('')
   }
   async function act(request) {
     setError('')
