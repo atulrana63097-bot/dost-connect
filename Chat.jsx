@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { supabase as db } from './supabase'
 import { Avatar } from './Profile.jsx'
+import CallPanel from './CallPanel.jsx'
 
 const merge = (list, rows) => [...new Map([...list, ...rows].map(m => [m.id, m])).values()].sort((a, b) => a.id - b.id)
 
@@ -16,6 +17,7 @@ export default function Chat({ me, friend, online, close }) {
   const [msgs, setMsgs] = useState([])
   const [text, setText] = useState('')
   const [more, setMore] = useState(false)
+  const [showCalls, setShowCalls] = useState(false)
   const [error, setError] = useState('')
   const end = useRef()
   const pair = `and(sender_id.eq.${me},receiver_id.eq.${friend.id}),and(sender_id.eq.${friend.id},receiver_id.eq.${me})`
@@ -86,7 +88,9 @@ export default function Chat({ me, friend, online, close }) {
         <button onClick={close} aria-label="Back">←</button>
         <Avatar u={friend} online={online} />
         <div className="who"><b>{friend.full_name || friend.username}</b><small>{online ? 'Online' : 'Offline'}</small></div>
+        <button className="call-header-button" onClick={() => setShowCalls(v => !v)} aria-label="Voice and video calls">☎</button>
       </header>
+      {showCalls && <CallPanel me={me} friend={friend} onClose={() => setShowCalls(false)} />}
       <section className="thread">
         {more && <button className="ghost" onClick={() => fetchPage(msgs[0]?.id)}>Load older messages</button>}
         {msgs.map(m => <div key={m.id} className={m.sender_id === me ? 'msg mine' : 'msg'}>
