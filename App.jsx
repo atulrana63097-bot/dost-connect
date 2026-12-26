@@ -131,13 +131,17 @@ function Home({ me }) {
 
   if (friend) return <Chat me={me} friend={friend} online={online.has(friend.id)} close={() => { setFriend(null); load() }} />
 
-  const Row = ({ u, children, onClick }) => (
-    <li onClick={onClick}>
-      <Avatar u={u} online={online.has(u.id)} />
-      <div className="who"><b>{u.full_name || u.username}</b><small>@{u.username}{online.has(u.id) && ', online'}</small></div>
-      {children}
-    </li>
-  )
+  const Row = ({ u, children, onClick }) => {
+    if (!u || !u.id) return null
+    const isOnline = online.has(u.id)
+    return (
+      <li onClick={onClick}>
+        <Avatar u={u} online={isOnline} />
+        <div className="who"><b>{u.full_name || u.username || 'Unknown user'}</b><small>{u.username ? '@' + u.username : 'Profile unavailable'}{isOnline && ', online'}</small></div>
+        {children}
+      </li>
+    )
+  }
 
   return (
     <main>
