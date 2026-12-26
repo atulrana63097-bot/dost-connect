@@ -6,6 +6,7 @@ import Chat from './Chat.jsx'
 import Profile, { Avatar } from './Profile.jsx'
 import Stories from './Stories.jsx'
 import Posts from './Posts.jsx'
+import Reels from './Reels.jsx'
 
 const APP_VERSION = '1.1.0'
 
@@ -216,6 +217,7 @@ function Home({ me }) {
         </>}
         {view === 'stories' && <Stories me={me} friends={friends.map(other)} />}
         {view === 'share' && <Posts me={me} />}
+        {view === 'reels' && <Reels me={me} />}
         {view === 'profile' && <Profile profile={profile} reload={load} friends={friends.map(other)} me={me} />}
         {view === 'settings' && <div className="settings-page">
           <div className="section-heading"><h2>Settings</h2><p>App information and account</p></div>
@@ -247,7 +249,7 @@ function Home({ me }) {
         </div>}
       </section>
       <nav className="bottom-nav">
-        {[['profile', '♙', 'Profile'], ['chats', '▢', 'Chats'], ['stories', '◉', 'Stories'], ['share', '↗', 'Share']].map(([id, icon, label]) =>
+        {[['profile', '♙', 'Profile'], ['chats', '▢', 'Chats'], ['stories', '◉', 'Stories'], ['reels', '▶', 'Reels'], ['share', '↗', 'Share']].map(([id, icon, label]) =>
           <button key={id} className={view === id ? 'on' : ''} onClick={() => setView(id)}>
             <span className="nav-icon" aria-hidden="true">{icon}</span><span>{label}</span>
             {id === 'chats' && Object.values(unread).reduce((a, b) => a + b, 0) > 0 && <i className="nav-badge" />}
